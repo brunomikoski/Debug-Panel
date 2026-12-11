@@ -1,11 +1,17 @@
 /// Credit jack.sydorenko, firagon
 /// Sourced from - http://forum.unity3d.com/threads/new-ui-and-line-drawing.253772/
 /// Updated/Refactored from - http://forum.unity3d.com/threads/new-ui-and-line-drawing.253772/#post-2528050
-
 using System.Collections.Generic;
+
+#if UNITY_6000_5_OR_NEWER
+using Unity.Scripting.LifecycleManagement;
+#endif
 
 namespace UnityEngine.UI.Extensions
 {
+    #if UNITY_6000_5_OR_NEWER
+    [NoAutoStaticsCleanup]
+    #endif
 	[AddComponentMenu("UI/Extensions/Primitives/UILineRenderer")]
     [RequireComponent(typeof(RectTransform))]
     public class UILineRenderer : UIPrimitiveBase
@@ -153,9 +159,9 @@ namespace UnityEngine.UI.Extensions
 				UV_TOP_CENTER_RIGHT =
 				UV_BOTTOM_CENTER_LEFT =
 				UV_BOTTOM_CENTER_RIGHT =
-				UV_TOP_RIGHT = 
+				UV_TOP_RIGHT =
 				UV_BOTTOM_RIGHT = default;
-			
+
 			startUvs =
 				middleUvs =
 				endUvs =
@@ -314,7 +320,7 @@ namespace UnityEngine.UI.Extensions
 					Vector2[] pointsToDraw = m_segments [s];
 					PopulateMesh (vh, pointsToDraw);
 				}
-			} 
+			}
 
 
         }
@@ -451,7 +457,7 @@ namespace UnityEngine.UI.Extensions
                     }
                     else
                     {
-                        break;    
+                        break;
                     }
                 }
                 return Segments[segmentIndexCount][indexCount - 1];

@@ -1,6 +1,10 @@
 using System;
 using System.Collections.Generic;
 
+#if UNITY_6000_5_OR_NEWER
+using Unity.Scripting.LifecycleManagement;
+#endif
+
 namespace UnityEngine.UI.Extensions
 {
     public enum ResolutionMode
@@ -10,6 +14,9 @@ namespace UnityEngine.UI.Extensions
         PerLine
     }
 
+    #if UNITY_6000_5_OR_NEWER
+    [NoAutoStaticsCleanup]
+    #endif
     [RequireComponent(typeof(CanvasRenderer))]
     public class UIPrimitiveBase : MaskableGraphic, ILayoutElement, ICanvasRaycastFilter
     {
@@ -53,7 +60,7 @@ namespace UnityEngine.UI.Extensions
         {
             s_ETC1DefaultUI = null;
         }
-        
+
         public static bool SetClass<T>(ref T currentValue, T newValue) where T : class
         {
             if ((currentValue == null && newValue == null) || (currentValue != null && currentValue.Equals(newValue)))
@@ -62,7 +69,7 @@ namespace UnityEngine.UI.Extensions
             currentValue = newValue;
             return true;
         }
-        
+
         /// <summary>
         /// Default material used to draw everything if no explicit material was specified.
         /// </summary>

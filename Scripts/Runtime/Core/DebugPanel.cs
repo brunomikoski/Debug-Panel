@@ -10,8 +10,15 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using Debug = UnityEngine.Debug;
 
+#if UNITY_6000_5_OR_NEWER
+using Unity.Scripting.LifecycleManagement;
+#endif
+
 namespace BrunoMikoski.DebugTools
 {
+    #if UNITY_6000_5_OR_NEWER
+    [NoAutoStaticsCleanup]
+    #endif
     public class DebugPanel : MonoBehaviour
     {
         private static List<object> LIFE_TIME_NON_MONOBEHAVIOUR = new List<object>(50);
@@ -52,7 +59,7 @@ namespace BrunoMikoski.DebugTools
         [SerializeField]
         private Sprite[] knowSprites;
 
-        
+
         [Header("Settings")]
         [SerializeField, Tooltip("After calling a Method, close the Debug Panel automatically")]
         private bool hideAfterInvoke;
@@ -65,7 +72,7 @@ namespace BrunoMikoski.DebugTools
 #if UNITY_EDITOR
                     Debug.LogWarning("DebugPanel is not available anywhere, make sure you add the prefab");
 #endif
-                    return false; 
+                    return false;
                 }
                 return Instance.hideAfterInvoke;
             }
@@ -75,12 +82,12 @@ namespace BrunoMikoski.DebugTools
         private bool showOverlayWhenOpen = true;
         [SerializeField]
         private float timescaleWhileOpen = 1;
-        
-        [SerializeField] 
+
+        [SerializeField]
         private DebugPanelTriggerSettings triggerSettings;
         [SerializeField]
         private bool keepAlive;
-        [SerializeField, Tooltip("Try to load new Debuggables after each new scene is loaded")] 
+        [SerializeField, Tooltip("Try to load new Debuggables after each new scene is loaded")]
         private bool activeLoadDebuggable;
 
         private Dictionary<string, DebugPage> pathToDebugPage = new Dictionary<string, DebugPage>(100);
@@ -96,7 +103,7 @@ namespace BrunoMikoski.DebugTools
         private DebugPage favoritesDebugPage;
         private DebugPage profilablesDebugPage;
         protected bool IsVisible = true;
-        
+
         private static bool hasCachedInstance;
         private static DebugPanel cachedInstance;
         private static DebugPanel Instance
@@ -145,7 +152,7 @@ namespace BrunoMikoski.DebugTools
             if (activeLoadDebuggable)
                 ReloadDebuggables();
         }
-        
+
         protected virtual void OnDestroy()
         {
             backdropButton.onClick.RemoveListener(Hide);
@@ -158,9 +165,9 @@ namespace BrunoMikoski.DebugTools
 
         private static bool TryGetInstance()
         {
-            if (hasCachedInstance) 
+            if (hasCachedInstance)
                 return true;
-            
+
 
 #if UNITY_6000_0_OR_NEWER
             cachedInstance = FindAnyObjectByType<DebugPanel>();
@@ -173,7 +180,7 @@ namespace BrunoMikoski.DebugTools
 
             return hasCachedInstance;
         }
-        
+
         public static void RegisterDebuggable(object targetDebuggable)
         {
             LIFE_TIME_NON_MONOBEHAVIOUR.Add(targetDebuggable);
@@ -225,7 +232,7 @@ namespace BrunoMikoski.DebugTools
 #endif
                 return;
             }
-            
+
             Instance.SetVisible(false);
             Instance.searchInputField.text = "";
         }
@@ -239,7 +246,7 @@ namespace BrunoMikoski.DebugTools
 #endif
                 return;
             }
-            
+
             Instance.SetVisible(true);
         }
 
@@ -252,7 +259,7 @@ namespace BrunoMikoski.DebugTools
 #endif
                 return;
             }
-            
+
             if (Instance.IsVisible)
             {
                 Hide();
@@ -273,17 +280,17 @@ namespace BrunoMikoski.DebugTools
 #endif
                 return;
             }
-            
+
             Instance.ReloadDebuggablesInternal();
         }
-        
-        
+
+
         private void OnScrollRectValueChanged(Vector2 normalizedPosition)
         {
             if (currentDisplayedPage != null)
                 currentDisplayedPage.SetLastKnowHeight(normalizedPosition.y);
         }
-      
+
         private void OnNewSceneLoaded(Scene scene, LoadSceneMode loadSceneMode)
         {
             if (activeLoadDebuggable)
@@ -294,27 +301,27 @@ namespace BrunoMikoski.DebugTools
         {
             if (currentDisplayedPage != null && currentDisplayedPage != searchResultsPage)
                 activePageBeforeSearch = currentDisplayedPage;
-                
+
             if (previousSearchValue.Length > 0 && searchValue.Length == 0)
             {
                 if (activePageBeforeSearch != null)
                     DisplayPage(activePageBeforeSearch);
                 else
                     DisplayPage(DEFAULT_CATEGORY_NAME);
-                    
+
                 activePageBeforeSearch = null;
                 return;
             }
-            
+
             if (debugPanelGUI.CurrentDebugPage == null || debugPanelGUI.CurrentDebugPage != searchResultsPage)
                 DisplayPage(searchResultsPage);
-            
+
             searchResultsPage.SetTitle($"Searching: {searchValue}");
             debugPanelGUI.ShowOnlyMatches(searchValue, activePageBeforeSearch);
             debugPanelGUI.UpdateTitle();
             previousSearchValue = searchValue;
         }
-        
+
         protected bool IsDisplayingChildPage()
         {
             if (pathToDebugPage.TryGetValue(currentDisplayedPagePath, out DebugPage currentPage))
@@ -327,10 +334,10 @@ namespace BrunoMikoski.DebugTools
                 if (currentDisplayedPage != null && currentDisplayedPage.HasParentPage())
                     return true;
             }
-            
+
             return false;
         }
-        
+
         protected void OnClickBack()
         {
             if (pathToDebugPage.TryGetValue(currentDisplayedPagePath, out DebugPage currentPage))
@@ -368,11 +375,11 @@ namespace BrunoMikoski.DebugTools
                 return;
 
             bool wasVisible = IsVisible;
-            
+
             root.gameObject.SetActive(visible);
             if (showOverlayWhenOpen)
                 backdrop.gameObject.SetActive(visible);
-            
+
             IsVisible = visible;
 
             if (!wasVisible && IsVisible)
@@ -382,7 +389,7 @@ namespace BrunoMikoski.DebugTools
                     previousTimeScale = Time.timeScale;
                     Time.timeScale = timescaleWhileOpen;
                 }
-                
+
                 PrepareToDisplay();
                 OnAfterShown();
             }
@@ -397,7 +404,7 @@ namespace BrunoMikoski.DebugTools
 
         protected virtual void OnAfterHidden()
         {
-            
+
         }
 
         protected virtual void OnAfterShown()
@@ -410,7 +417,7 @@ namespace BrunoMikoski.DebugTools
 
             if (string.IsNullOrEmpty(currentDisplayedPagePath) || !pathToDebugPage.ContainsKey(currentDisplayedPagePath))
                 currentDisplayedPagePath = $"{DEFAULT_CATEGORY_NAME}";
-            
+
             DisplayPage(currentDisplayedPagePath);
         }
 
@@ -418,12 +425,12 @@ namespace BrunoMikoski.DebugTools
         {
             DisplayPage(DEFAULT_CATEGORY_NAME);
         }
-        
+
         private void DisplayPage(string pagePath)
         {
             if (!pagePath.EndsWith("/"))
                 pagePath = $"{pagePath}/";
-            
+
             if (!pathToDebugPage.TryGetValue(pagePath, out DebugPage targetDebugPage))
                 return;
 
@@ -446,16 +453,16 @@ namespace BrunoMikoski.DebugTools
         private void DisplayPageInternal(DebugPage targetDebugPage)
         {
             OnScrollRectValueChanged(scrollRect.normalizedPosition);
-            
+
             currentDisplayedPagePath = targetDebugPage.PagePath;
             currentDisplayedPage = targetDebugPage;
-            
+
             debugPanelGUI.DisplayDebugPage(targetDebugPage);
 
             backButton.gameObject.SetActive(targetDebugPage.HasParentPage());
             StartCoroutine(WaitToUpdateScrollPositionEnumerator());
         }
-        
+
         protected void TrySelectFirstItem()
         {
             DebuggableGUIBase firstItem = debugPanelGUI.GetFirstVisibleItem();
@@ -486,7 +493,7 @@ namespace BrunoMikoski.DebugTools
             searchResultsPage = GetOrCreatePageByPath("Search Result", "", null, false);
             favoritesDebugPage = GetOrCreatePageByPath("Favorites", "Favorites", GetSpriteByName("favorite"), true, -100);
             profilablesDebugPage = GetOrCreatePageByPath("Profilables", "Profilable Methods", GetSpriteByName("performance"), true, -90);
-            
+
             debuggables.AddRange(GetDebuggableMonoBehaviours());
             debuggables.AddRange(LIFE_TIME_NON_MONOBEHAVIOUR);
 
@@ -565,8 +572,8 @@ namespace BrunoMikoski.DebugTools
                     if (debuggableField.IsFavorite)
                         favoritesDebugPage.AddItem(debuggableField);
                 }
-                
-                
+
+
                 List<ProfilableMethod> profilableMethods = GetProfilableMethodsFromObject(debuggableMonoBehaviour, debuggableClassAttribute);
                 if (profilableMethods.Count > 0)
                 {
@@ -636,7 +643,7 @@ namespace BrunoMikoski.DebugTools
                     finalPage = GetOrCreatePageByPath($"{DEFAULT_CATEGORY_NAME}/");
                 else
                     finalPage = parentPage;
-                
+
                 finalPage.AddItem(targetDebuggableBase);
             }
             else
@@ -665,7 +672,7 @@ namespace BrunoMikoski.DebugTools
 
             if (finalPage.IsFavorite)
                 favoritesDebugPage.AddChildPage(finalPage);
-                
+
             activeDebuggableItems.Add(targetDebuggableBase);
             searchResultsPage.AddItem(targetDebuggableBase);
         }
@@ -682,7 +689,7 @@ namespace BrunoMikoski.DebugTools
                     | BindingFlags.Instance
                     | BindingFlags.DeclaredOnly
                 );
-                
+
                 for (int j = 0; j < fieldInfos.Length; j++)
                 {
                     FieldInfo fieldInfo = fieldInfos[j];
@@ -721,7 +728,7 @@ namespace BrunoMikoski.DebugTools
         {
             if (!pagePath.StartsWith($"{DEFAULT_CATEGORY_NAME}/"))
                 pagePath = $"{DEFAULT_CATEGORY_NAME}/{pagePath}";
-            
+
             string[] folders = pagePath.Split(new[] { '/' }, StringSplitOptions.RemoveEmptyEntries);
 
             string pageFinalPath = "";
@@ -732,7 +739,7 @@ namespace BrunoMikoski.DebugTools
                 string folder = folders[i];
                 if (pageFinalPath.EndsWith($"{folder}/"))
                     continue;
-                
+
                 pageFinalPath += $"{folder}/";
 
                 if (!pathToDebugPage.TryGetValue(pageFinalPath, out DebugPage resultPage))
@@ -778,14 +785,14 @@ namespace BrunoMikoski.DebugTools
                     | BindingFlags.Instance
                     | BindingFlags.DeclaredOnly
                 );
-                
+
                 for (int j = 0; j < methods.Length; j++)
                 {
                     MethodInfo method = methods[j];
                     object[] attributes = method.GetCustomAttributes(typeof(ProfilableMethodAttribute), false);
                     if (attributes.Length <= 0)
                         continue;
-                    
+
                     ProfilableMethodAttribute attribute = (ProfilableMethodAttribute) attributes[0];
 
                     string path = attribute.Path;
@@ -815,14 +822,14 @@ namespace BrunoMikoski.DebugTools
                     | BindingFlags.Instance
                     | BindingFlags.DeclaredOnly
                 );
-                
+
                 for (int j = 0; j < methods.Length; j++)
                 {
                     MethodInfo method = methods[j];
                     object[] attributes = method.GetCustomAttributes(typeof(DebuggableMethodAttribute), false);
                     if (attributes.Length <= 0)
                         continue;
-                    
+
                     DebuggableMethodAttribute attribute = (DebuggableMethodAttribute) attributes[0];
 
                     string path = attribute.Path;
@@ -849,13 +856,13 @@ namespace BrunoMikoski.DebugTools
 
             if (attributes.Length == 0)
                 return null;
-        
+
             DebuggableClassAttribute debuggableClassAttribute =
                 (DebuggableClassAttribute) attributes[0];
 
             return debuggableClassAttribute;
         }
-        
+
         private List<object> GetDebuggableMonoBehaviours()
         {
             List<object> debuggableMonoBehaviours = new List<object>();
@@ -885,12 +892,12 @@ namespace BrunoMikoski.DebugTools
         {
             CheckForToggle();
         }
-        
+
         private void CheckForToggle()
         {
-            if (!triggerSettings.IsTriggered()) 
+            if (!triggerSettings.IsTriggered())
                 return;
-            
+
             if (!IsVisible)
                 Show();
             else
@@ -906,17 +913,17 @@ namespace BrunoMikoski.DebugTools
 #endif
                 return;
             }
-            
+
             if (debuggableItem is DebuggablePageLink pageLink)
             {
                 if (pageLink.IsFavorite)
                     Instance.favoritesDebugPage.AddChildPage(pageLink.ToDebugPage, false);
                 else
                     Instance.favoritesDebugPage.RemoveChildPage(pageLink.ToDebugPage);
-                
+
                 return;
             }
-            
+
             if (debuggableItem.IsFavorite)
             {
                 Instance.favoritesDebugPage.AddItem(debuggableItem);
