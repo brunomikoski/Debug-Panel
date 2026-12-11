@@ -6,8 +6,15 @@ using TMPro;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
+#if UNITY_6000_5_OR_NEWER
+using Unity.Scripting.LifecycleManagement;
+#endif
+
 namespace BrunoMikoski.DebugTools.GUI
 {
+    #if UNITY_6000_5_OR_NEWER
+    [NoAutoStaticsCleanup]
+    #endif
     internal sealed class DebuggableInputFieldGUI : DebuggableFieldGUIBase
     {
         private static readonly Dictionary<Type, bool> DisplayableTypeToEditable = new Dictionary<Type, bool>
@@ -27,7 +34,7 @@ namespace BrunoMikoski.DebugTools.GUI
         private TMP_InputField inputField;
 
         private string cachedValidValue;
-        
+
         private CultureInfo cultureInfo;
 
 
@@ -41,7 +48,7 @@ namespace BrunoMikoski.DebugTools.GUI
         {
             base.Initialize(targetDebuggableItem, targetDebugPage);
             inputField.onSubmit.AddListener(OnInputFieldSubmit);
-            
+
             if(!IsEditable(debuggableField.FieldInfo.FieldType))
                 SetAsReadOnly();
         }
@@ -56,7 +63,7 @@ namespace BrunoMikoski.DebugTools.GUI
         {
             inputField.onSubmit.RemoveListener(OnInputFieldSubmit);
         }
-        
+
         private void OnInputFieldSubmit(string newValue)
         {
             ProcessNewValue(newValue);
@@ -67,7 +74,7 @@ namespace BrunoMikoski.DebugTools.GUI
             string stringValue = GetValue<object>().ToString();
             if (string.IsNullOrEmpty(stringValue))
                 stringValue = "Null";
-            
+
             inputField.text = stringValue;
             cachedValidValue = stringValue;
 
@@ -89,7 +96,7 @@ namespace BrunoMikoski.DebugTools.GUI
             base.SetAsReadOnly();
             inputField.interactable = false;
         }
-        
+
         private void ProcessNewValue(string newValue)
         {
             if (!TrySetValueForField(newValue))
@@ -99,7 +106,7 @@ namespace BrunoMikoski.DebugTools.GUI
         private bool TrySetValueForField(string newValue)
         {
             FieldInfo fieldInfo = debuggableField.FieldInfo;
-            
+
             if (fieldInfo.FieldType == typeof(float))
             {
                 return SetValue(float.Parse(newValue));
@@ -124,7 +131,7 @@ namespace BrunoMikoski.DebugTools.GUI
             {
                 string[] axisValue = newValue.Replace("(", "").Replace(")", "")
                     .Split(new[] {","}, StringSplitOptions.RemoveEmptyEntries);
-                
+
                 if (axisValue.Length != 3)
                 {
                     Debug.LogError("Invalid Vector3 value, requires 3 comma separated values");
@@ -135,8 +142,8 @@ namespace BrunoMikoski.DebugTools.GUI
                 {
                     Vector3 finalValue = new Vector3
                     {
-                        x = float.Parse(axisValue[0], NumberStyles.Any, cultureInfo), 
-                        y = float.Parse(axisValue[1], NumberStyles.Any, cultureInfo), 
+                        x = float.Parse(axisValue[0], NumberStyles.Any, cultureInfo),
+                        y = float.Parse(axisValue[1], NumberStyles.Any, cultureInfo),
                         z = float.Parse(axisValue[2], NumberStyles.Any, cultureInfo)
                     };
                     return SetValue(finalValue);
@@ -153,7 +160,7 @@ namespace BrunoMikoski.DebugTools.GUI
             {
                 string[] axisValue = newValue.Replace("(", "").Replace(")", "")
                     .Split(new[] {","}, StringSplitOptions.RemoveEmptyEntries);
-                
+
                 if (axisValue.Length != 2)
                 {
                     Debug.LogError("Invalid Vector2 value, requires 2 comma separated values");
@@ -164,10 +171,10 @@ namespace BrunoMikoski.DebugTools.GUI
                 {
                     Vector2 finalValue = new Vector2
                     {
-                        x = float.Parse(axisValue[0], NumberStyles.Any, cultureInfo), 
-                        y = float.Parse(axisValue[1], NumberStyles.Any, cultureInfo), 
+                        x = float.Parse(axisValue[0], NumberStyles.Any, cultureInfo),
+                        y = float.Parse(axisValue[1], NumberStyles.Any, cultureInfo),
                     };
-                
+
                     return SetValue(finalValue);
 
                 }
@@ -182,7 +189,7 @@ namespace BrunoMikoski.DebugTools.GUI
             {
                 string[] axisValue = newValue.Replace("(", "").Replace(")", "")
                     .Split(new[] {","}, StringSplitOptions.RemoveEmptyEntries);
-                
+
                 if (axisValue.Length != 4)
                 {
                     Debug.LogError("Invalid Vector4 value, requires 4 comma separated values");
@@ -193,12 +200,12 @@ namespace BrunoMikoski.DebugTools.GUI
                 {
                     Vector4 finalValue = new Vector4
                     {
-                        x = float.Parse(axisValue[0], NumberStyles.Any, cultureInfo), 
-                        y = float.Parse(axisValue[1], NumberStyles.Any, cultureInfo), 
-                        z = float.Parse(axisValue[2], NumberStyles.Any, cultureInfo), 
-                        w = float.Parse(axisValue[3], NumberStyles.Any, cultureInfo), 
+                        x = float.Parse(axisValue[0], NumberStyles.Any, cultureInfo),
+                        y = float.Parse(axisValue[1], NumberStyles.Any, cultureInfo),
+                        z = float.Parse(axisValue[2], NumberStyles.Any, cultureInfo),
+                        w = float.Parse(axisValue[3], NumberStyles.Any, cultureInfo),
                     };
-                
+
                     return SetValue(finalValue);
 
                 }
@@ -213,7 +220,7 @@ namespace BrunoMikoski.DebugTools.GUI
             {
                 string[] axisValue = newValue.Replace("(", "").Replace(")", "")
                     .Split(new[] {","}, StringSplitOptions.RemoveEmptyEntries);
-                
+
                 if (axisValue.Length != 4)
                 {
                     Debug.LogError("Invalid Quaternion value, requires 4 comma separated values");
@@ -224,10 +231,10 @@ namespace BrunoMikoski.DebugTools.GUI
                 {
                     Quaternion finalValue = new Quaternion()
                     {
-                        x = float.Parse(axisValue[0], NumberStyles.Any, cultureInfo), 
-                        y = float.Parse(axisValue[1], NumberStyles.Any, cultureInfo), 
-                        z = float.Parse(axisValue[2], NumberStyles.Any, cultureInfo), 
-                        w = float.Parse(axisValue[3], NumberStyles.Any, cultureInfo), 
+                        x = float.Parse(axisValue[0], NumberStyles.Any, cultureInfo),
+                        y = float.Parse(axisValue[1], NumberStyles.Any, cultureInfo),
+                        z = float.Parse(axisValue[2], NumberStyles.Any, cultureInfo),
+                        w = float.Parse(axisValue[3], NumberStyles.Any, cultureInfo),
                     };
                     return SetValue(finalValue);
                 }
@@ -250,7 +257,7 @@ namespace BrunoMikoski.DebugTools.GUI
                 if (targetFieldInfo.HasAttribute<MultilineAttribute>())
                     return false;
             }
-            
+
             if (targetFieldInfo.FieldType == typeof(float) || targetFieldInfo.FieldType == typeof(int))
                 if (targetFieldInfo.HasAttribute<RangeAttribute>())
                     return false;
@@ -269,7 +276,7 @@ namespace BrunoMikoski.DebugTools.GUI
             bool result = base.SetValue(targetValue);
             if (result)
                 UpdateDisplayValue();
-            
+
             return result;
         }
     }
